@@ -17,7 +17,7 @@ window.FIREBASE_CONFIG = {
  *     - Netlify 에서 열린 화면은 이 값을 쓰지 않고 자기 주소를 쓴다.
  *     - 깃허브 페이지·내 PC 에서 열린 화면은 이 주소로 호출한다. 비워 두면 Claude 정리 없이 화면만 동작한다.
  *     예: "https://ai-ws.netlify.app" (끝에 / 없이) */
-window.NETLIFY_BASE = "";
+window.NETLIFY_BASE = "https://ac-workshop.netlify.app";
 
 /* [3] 워크숍 ID(데이터를 담는 서랍 이름). URL 에 ?w= 가 없을 때 쓴다.
  *     Netlify(정식)에서는 PROD, 그 밖(깃허브 페이지·내 PC)에서는 TEST 를 쓴다. */
