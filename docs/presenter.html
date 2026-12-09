@@ -255,7 +255,7 @@ $('body').addEventListener('click', (e) => { const b = e.target.closest('[data-t
     await findApi();
     if (apiBase) {
       if (!health.keyOk) { gate('<b>진행자 화면입니다.</b><br>주소 끝에 <code>?key=진행자 키</code>를 붙여서 열어 주세요.' + (health.hasPresenterKey ? '' : '<br><br>Netlify 환경변수 <code>PRESENTER_KEY</code>가 아직 설정되지 않았습니다.')); return; }
-    } else if (window.isProdHost()) {
+    } else if (window.isProdHost() || window.NETLIFY_BASE) {   // Netlify 주소가 정해져 있으면 테스트 주소에서도 열쇠 확인 없이는 열지 않는다
       gate('<b>진행자 키를 확인하지 못했습니다.</b><br>확인 함수(<code>/api/health</code>)가 응답하지 않습니다. 잠시 뒤 새로 고쳐 주세요.'); return;
     }
     store = fsStore();
