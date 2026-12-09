@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "check": "node --check docs/config.js && node --check docs/content.js && node --check docs/sample.js && node --check docs/charts.js && node --check docs/slides/part1.js && node --check docs/slides/part2.js && node --check docs/slides/results.js && node tools/test_cluster.mjs",
-    "data": "python tools/make_data.py && python tools/check_data.py"
+    "data": "python tools/make_data.py && python tools/check_data.py",
+    "live": "node tools/test_live.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.19.0"
