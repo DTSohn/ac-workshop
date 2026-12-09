@@ -1,0 +1,17 @@
+{
+  "name": "ac-workshop",
+  "version": "0.1.0",
+  "private": true,
+  "description": "중소기업 AI훈련 확산센터 사업 개선 워크숍 웹앱 (정적 화면 + Netlify 함수)",
+  "type": "module",
+  "scripts": {
+    "check": "node --check docs/config.js && node --check docs/content.js && node --check docs/sample.js && node --check docs/charts.js && node --check docs/slides/part1.js && node --check docs/slides/part2.js && node --check docs/slides/results.js && node tools/test_cluster.mjs",
+    "data": "python tools/make_data.py && python tools/check_data.py"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.19.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

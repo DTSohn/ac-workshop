@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>자료 내보내기 — AI훈련 확산센터 워크숍</title>
+<style>
+  body{font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;max-width:860px;margin:30px auto;padding:0 20px;color:#191919;line-height:1.6}
+  h1{font-size:24px} code{background:#eef1f4;padding:1px 6px;border-radius:5px}
+  button{font:inherit;font-size:16px;padding:9px 16px;border-radius:8px;border:1px solid #c9ced4;background:#fff;cursor:pointer;margin:4px 6px 4px 0}
+  button.primary{background:#191919;color:#fff;border-color:#191919}
+  button:disabled{opacity:.4;cursor:default}
+  table{border-collapse:collapse;margin:14px 0;font-size:15px} td,th{border:1px solid #d9dde2;padding:5px 12px;text-align:left}
+  .muted{color:#666;font-size:14px} .err{color:#b42318}
+</style>
+</head>
+<body>
+<h1>자료 내보내기</h1>
+<p>워크숍 ID <code id="wid"></code> 의 자료를 내려받습니다. 다른 회차는 주소 끝에 <code>?w=워크숍ID</code> 를 붙입니다.</p>
+<button class="primary" id="load">불러오기</button> <span id="st" class="muted"></span>
+<table id="sum"></table>
+<div id="btns"></div>
+<p class="muted">JSON 이 원본이고 CSV 는 엑셀에서 바로 열어 보기 위한 것입니다. 내려받은 파일은 <code>워크숍\AI확산센터\</code> 폴더로 옮겨 둡니다.<br>
+의견의 item 값: D 현장 방문의 난관 · S 난관별 전략(kind=strategy)·공단 지원방안(kind=support) · T 기초·활용·심화 구분에 대한 의견 · Y AI 청년코치의 역할</p>
+
+<script src="config.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getFirestore, doc, getDoc, getDocs, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const wid = (new URLSearchParams(location.search).get('w') || window.defaultWid()).trim();
+const $ = (id) => document.getElementById(id);
+$('wid').textContent = wid;
+const db = getFirestore(initializeApp(window.FIREBASE_CONFIG));
+const iso = (t) => t && t.toDate ? t.toDate().toISOString() : (t || '');
+const plain = (v) => {
+  if (v && typeof v.toDate === 'function') return v.toDate().toISOString();
+  if (Array.isArray(v)) return v.map(plain);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x)]));
+  return v;
+};
+function save(name, text, type) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+const cell = (v) => { const s = v == null ? '' : String(v); return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+const csv = (head, rows) => '﻿' + [head].concat(rows).map(r => r.map(cell).join(',')).join('\r\n');
+
+let data = null;
+$('load').onclick = async () => {
+  $('st').textContent = '불러오는 중…'; $('st').className = 'muted';
+  try {
+    const out = { wid, exportedAt: new Date().toISOString() };
+    const root = await getDoc(doc(db, 'workshops', wid));
+    out.state = root.exists() ? plain(root.data().state || null) : null;
+    for (const name of ['participants', 'comments', 'votes', 'topics', 'structured']) {
+      const snap = await getDocs(collection(db, 'workshops', wid, name));
+      out[name] = []; snap.forEach(d => out[name].push(Object.assign({ _id: d.id }, plain(d.data()))));
+    }
+    out.comments.sort((a, b) => String(a.at).localeCompare(String(b.at)));
+    data = out;
+    const by = (i) => out.comments.filter(c => c.item === i).length;
+    $('sum').innerHTML = '<tr><th>자료</th><th>건수</th></tr>' + [
+      ['참가자', out.participants.length], ['현장 방문의 난관 의견(D)', by('D')], ['전략·지원방안 의견(S)', by('S')], ['유형 구분 적합도 응답', out.votes.length],
+      ['유형 구분 의견(T)', by('T')], ['청년코치 역할 의견(Y)', by('Y')], ['확정된 난관 유형', (out.topics[0] && out.topics[0].list || []).length], ['AI 정리 결과 문서', out.structured.length]
+    ].map(r => '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>').join('');
+    $('btns').innerHTML = '<button class="primary" id="bJson">전체 JSON</button><button id="bC">의견 CSV</button><button id="bV">적합도 응답 CSV</button><button id="bA">유형별 의견 CSV</button><button id="bP">참가자 CSV</button>';
+    const topics = Object.fromEntries(((out.topics[0] && out.topics[0].list) || []).map(t => [t.id, t.name]));
+    $('bJson').onclick = () => save('ac_workshop_' + wid + '.json', JSON.stringify(out, null, 2), 'application/json');
+    $('bC').onclick = () => save('comments_' + wid + '.csv', csv(['id', 'item', 'nick', 'text', 'kind', 'topic_id', 'topic_name', 'other_topic', 'score', 'at'],
+      out.comments.map(c => { const m = c.meta || {}; return [c._id, c.item, c.nick, c.text, m.kind || '', m.topic || '', topics[m.topic] || '', m.otherTopic || '', m.score || '', c.at]; })), 'text/csv');
+    $('bV').onclick = () => save('votes_' + wid + '.csv', csv(['nick', 'score', 'label', 'at'], out.votes.map(v => [v.nick, v.score, v.label, v.at])), 'text/csv');
+    $('bP').onclick = () => save('participants_' + wid + '.csv', csv(['nick', 'joinedAt', 'lastSeenAt'], out.participants.map(p => [p.nick, p.joinedAt, p.lastSeenAt])), 'text/csv');
+    $('bA').onclick = () => {
+      const cm = Object.fromEntries(out.comments.map(c => [c._id, c])), rows = [];
+      out.structured.forEach(s => {
+        const groups = s.areas ? [['', s.areas]] : [['strategy', s.strategy || []], ['support', s.support || []]];
+        groups.forEach(([kind, areas]) => areas.forEach(a => (a.ids || []).forEach(id => { const c = cm[id] || {}; rows.push([s._id, topics[String(s._id).replace(/^S__/, '')] || '', kind, a.name, a.summary, c.nick || '', c.text || '', id]); })));
+      });
+      save('structured_' + wid + '.csv', csv(['doc', 'topic_name', 'kind', 'area', 'summary', 'nick', 'text', 'comment_id'], rows), 'text/csv');
+    };
+    $('st').textContent = '불러왔습니다.';
+  } catch (e) { console.error(e); $('st').textContent = '불러오기 실패: ' + e.message; $('st').className = 'err'; }
+};
+</script>
+</body>
+</html>

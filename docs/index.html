@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#191919">
+<title>AI훈련 확산센터 워크숍</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+  :root{--ink:#191919;--muted:#59636e;--line:#d0d7de;--bg:#f6f8fa;--ok:#006c10;--okbg:#e6f4e8;--warn:#b42318;--warnbg:#fdecea;--accent:#1757ac}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Pretendard Variable","Pretendard","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;font-size:17px;line-height:1.55;overflow-x:hidden;width:100%;word-break:keep-all}
+  .wrap{max-width:560px;margin:0 auto;padding:14px 16px 90px;min-height:100dvh;display:flex;flex-direction:column}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 0 10px;border-bottom:1px solid var(--line);margin-bottom:14px}
+  header .app{font-weight:700;font-size:15px;color:var(--muted)}
+  header .me{font-size:14px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:45%}
+  h1{font-size:22px;margin:0 0 8px;line-height:1.35}
+  p{margin:0 0 12px}
+  .muted{color:var(--muted);font-size:15.5px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+  input[type=text],textarea{width:100%;font:inherit;font-size:17px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  input[type=text]:focus,textarea:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+  textarea{min-height:104px;resize:vertical;display:block}
+  textarea.short{min-height:84px}
+  textarea.need{border-color:var(--warn);box-shadow:0 0 0 2px #f1b2ab inset}
+  .btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:18px;font-weight:700;cursor:pointer;user-select:none}
+  .btn:active{transform:translateY(1px)}
+  .btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn:disabled{opacity:.5}
+  .tag{display:inline-block;align-self:flex-start;font-size:13px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--okbg);color:var(--ok);margin-bottom:8px}
+  .tag.closed{background:#eef1f4;color:var(--muted)}
+  .quote{border-left:4px solid var(--accent);padding:8px 12px;background:#fff;border-radius:0 10px 10px 0;margin-bottom:12px;font-weight:700;font-size:18px;line-height:1.45}
+  .ex{font-size:15.5px;color:var(--muted);margin:-2px 0 12px;line-height:1.5}
+  .lbl{font-weight:700;font-size:15.5px;margin:10px 0 6px}
+  .lbl:first-child{margin-top:0}
+  .row{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);margin-top:4px;min-height:1.5em}
+  .row .st{flex:1;line-height:1.4}
+  .row .st.ok{color:var(--ok)} .row .st.err{color:var(--warn)}
+  .mine{margin-top:6px}
+  .mine .c{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:15.5px;white-space:pre-wrap;word-break:break-word;display:flex;gap:10px;align-items:flex-start}
+  .mine .c .t{flex:1}
+  .mine .c .k{display:block;font-size:13px;font-weight:700;color:var(--muted);margin-bottom:2px}
+  .mine .c button{flex:none;font:inherit;font-size:13px;padding:4px 10px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--muted)}
+  /* 난관 유형 접힌 목록 */
+  details.tp{background:#fff;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+  details.tp summary{cursor:pointer;padding:12px 14px;list-style:none;display:flex;gap:10px;align-items:flex-start}
+  details.tp summary::-webkit-details-marker{display:none}
+  details.tp summary .nm{flex:1}
+  details.tp summary .nm b{display:block;font-size:17px;line-height:1.35}
+  details.tp summary .nm span{display:block;font-size:14.5px;color:var(--muted);line-height:1.4;margin-top:2px}
+  details.tp summary .ck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;margin-top:1px}
+  details.tp.has summary .ck{background:var(--ok);border-color:var(--ok)}
+  details.tp[open] summary{border-bottom:1px solid #eef1f4}
+  details.tp .in{padding:12px 14px 14px}
+  details.tp.other{border-style:dashed}
+  /* 4점 척도 */
+  .scale{display:flex;flex-direction:column;gap:8px;margin:0 0 6px}
+  .scale .btn{justify-content:flex-start;gap:12px;font-weight:600;font-size:17px;min-height:50px}
+  .scale .btn .dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--line);flex:none}
+  .scale .btn.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .scale .btn.on .dot{background:#fff;border-color:#fff}
+  .types{font-size:14.5px;color:var(--muted);margin:0 0 12px;line-height:1.5}
+  .types b{color:var(--ink)}
+  .center{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 0}
+  .center .big{font-size:23px;font-weight:800;margin-bottom:10px;line-height:1.4}
+  .pulse{width:14px;height:14px;border-radius:50%;background:var(--accent);margin:0 auto 16px;animation:p 1.6s infinite}
+  @keyframes p{0%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.15)}100%{opacity:.25;transform:scale(.8)}}
+  .screen{display:none;flex:1;flex-direction:column}
+  .screen.on{display:flex}
+  .hidden{display:none !important}
+  .err{color:var(--warn);font-size:15px;margin-top:8px;min-height:1.4em}
+  .offline{position:fixed;left:0;right:0;top:0;background:#b42318;color:#fff;text-align:center;font-size:14px;padding:6px;z-index:9;display:none}
+  .offline.on{display:block}
+</style>
+</head>
+<body>
+<div class="offline" id="offline">네트워크 연결이 끊겼습니다. 다시 연결되면 자동으로 이어집니다.</div>
+<div class="wrap">
+  <header><div class="app" id="hdrApp"></div><div class="me" id="hdrMe"></div></header>
+
+  <!-- 입장 -->
+  <section class="screen" id="s-join">
+    <h1 id="joinTitle"></h1>
+    <p class="muted">닉네임을 입력하고 입장해 주세요. 실명이 아니어도 됩니다. 닉네임은 의견 옆에 표시됩니다.</p>
+    <div class="card">
+      <input type="text" id="nick" maxlength="12" placeholder="닉네임 (2~12자)" autocomplete="off">
+      <div class="err" id="joinErr"></div>
+      <button class="btn primary" id="joinBtn" style="margin-top:6px">입장</button>
+    </div>
+    <p class="muted">같은 휴대폰으로 다시 들어오면 닉네임을 다시 묻지 않습니다.</p>
+  </section>
+
+  <!-- 대기(발표 중) · 마감 -->
+  <section class="screen" id="s-wait">
+    <div class="center">
+      <div class="pulse" id="waitPulse"></div>
+      <div class="big" id="waitMsg"></div>
+      <div class="muted" id="waitSub"></div>
+    </div>
+    <div class="mine" id="waitMine"></div>
+  </section>
+
+  <!-- 여러 건 의견 (현장 난관 D · 청년코치 역할 Y) -->
+  <section class="screen" id="s-multi">
+    <span class="tag">입력 열림</span>
+    <div class="quote" id="mQ"></div>
+    <div class="ex" id="mEx"></div>
+    <div class="card">
+      <textarea id="mText" class="short"></textarea>
+      <div class="row"><span class="st" id="mSt"></span><span id="mLen"></span></div>
+      <button class="btn primary" id="mSend" style="margin-top:8px">보내기</button>
+    </div>
+    <div class="mine" id="mMine"></div>
+  </section>
+
+  <!-- 난관별 전략·지원방안 (S) -->
+  <section class="screen" id="s-topics">
+    <span class="tag">입력 열림</span>
+    <div class="quote" id="sQ"></div>
+    <div class="ex" id="sEx"></div>
+    <div id="sList"></div>
+    <div class="row"><span class="st" id="sSt"></span></div>
+  </section>
+
+  <!-- 4점 척도 + 조건부 의견 (T) -->
+  <section class="screen" id="s-scale">
+    <span class="tag">입력 열림</span>
+    <div class="quote" id="tQ"></div>
+    <div class="types" id="tTypes"></div>
+    <div class="scale" id="tScale"></div>
+    <div class="row"><span class="st ok" id="tSt"></span></div>
+    <div class="card hidden" id="tBox" style="margin-top:10px">
+      <div class="lbl" id="tPrompt"></div>
+      <textarea id="tText"></textarea>
+      <div class="row"><span class="st" id="tcSt"></span><span id="tLen"></span></div>
+      <button class="btn primary" id="tSave" style="margin-top:8px">의견 저장</button>
+    </div>
+  </section>
+
+  <!-- 끝 -->
+  <section class="screen" id="s-end"><div class="center"><div class="big" id="endMsg"></div></div></section>
+</div>
+
+<script src="config.js"></script>
+<script src="content.js"></script>
+<script src="sample.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, deleteDoc, collection, onSnapshot, query, where, serverTimestamp }
+  from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+const C = window.CONTENT, SLIDES = window.SLIDES;
+const qs = new URLSearchParams(location.search);
+const wid = (qs.get('w') || window.defaultWid()).trim();
+const pv = qs.get('preview');      // ?preview=join|wait|D|S|T|Y|closed|end : DB 없이 화면 모양만
+const LS_KEY = 'ac:' + wid + ':nick';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+
+$('hdrApp').textContent = window.APP_SHORT; $('joinTitle').textContent = window.APP_TITLE; $('endMsg').textContent = C.thanks;
+document.title = window.APP_SHORT;
+addEventListener('offline', () => $('offline').classList.add('on'));
+addEventListener('online', () => $('offline').classList.remove('on'));
+
+/* ---------------- 자료 창구: Firestore 또는 미리보기용 메모리 ---------------- */
+let nick = null, store;
+function fsStore() {
+  const db = getFirestore(initializeApp(window.FIREBASE_CONFIG));
+  const col = (name) => collection(db, 'workshops', wid, name);
+  const ms = (t) => t && t.toMillis ? t.toMillis() : 9e15;
+  const onErr = (e) => { console.error(e); $('offline').classList.add('on'); };
+  return {
+    async join(n, mine) {
+      const ref = doc(col('participants'), n), snap = await getDoc(ref);
+      if (snap.exists() && !mine) return false;
+      await setDoc(ref, { nick: n, joinedAt: snap.exists() ? snap.data().joinedAt : serverTimestamp(), lastSeenAt: serverTimestamp() }, { merge: true });
+      return true;
+    },
+    watchState(cb) { return onSnapshot(doc(db, 'workshops', wid), (s) => cb(s.exists() ? (s.data().state || null) : null), onErr); },
+    watchMine(item, cb) {
+      return onSnapshot(query(col('comments'), where('item', '==', item), where('nick', '==', nick)), (snap) => {
+        const rows = []; snap.forEach(x => { const v = x.data(); rows.push({ id: x.id, text: v.text, meta: v.meta || {}, at: ms(v.at) }); });
+        rows.sort((a, b) => a.at - b.at); cb(rows);
+      }, onErr);
+    },
+    watchVote(cb) { return onSnapshot(doc(col('votes'), 'T__' + nick), (s) => cb(s.exists() ? s.data().score : null), onErr); },
+    watchTopics(cb) { return onSnapshot(doc(col('topics'), 'D'), (s) => cb(s.exists() ? (s.data().list || []) : []), onErr); },
+    add(item, text) { return addDoc(col('comments'), { item, nick, text, meta: {}, at: serverTimestamp() }); },
+    put(id, item, text, meta) { return setDoc(doc(col('comments'), id), { item, nick, text, meta: meta || {}, at: serverTimestamp() }); },
+    del(id) { return deleteDoc(doc(col('comments'), id)); },
+    vote(score, label) { return setDoc(doc(col('votes'), 'T__' + nick), { item: 'T', nick, score, label, at: serverTimestamp() }); }
+  };
+}
+function memStore() {
+  let rows = [], vote = null, k = 0; const subs = [];
+  const fire = () => subs.forEach(f => f());
+  const watch = (f) => { subs.push(f); setTimeout(f, 0); return () => {}; };
+  return {
+    join: async () => true, watchState: () => () => {},
+    watchMine(item, cb) { return watch(() => cb(rows.filter(r => r.item === item))); },
+    watchVote(cb) { return watch(() => cb(vote)); },
+    watchTopics(cb) { cb(C.corners.D.exampleTopics.map((x, i) => ({ id: 't' + (i + 1), name: x.name, summary: x.summary }))); return () => {}; },
+    add(item, text) { rows.push({ id: 'm' + (++k), item, text, meta: {}, at: k }); fire(); return Promise.resolve(); },
+    put(id, item, text, meta) { rows = rows.filter(r => r.id !== id); rows.push({ id, item, text, meta: meta || {}, at: ++k }); fire(); return Promise.resolve(); },
+    del(id) { rows = rows.filter(r => r.id !== id); fire(); return Promise.resolve(); },
+    vote(s) { vote = s; fire(); return Promise.resolve(); }
+  };
+}
+
+/* ---------------- 입장 ---------------- */
+async function join(name, silent) {
+  const n = name.trim(), err = $('joinErr');
+  if (n.length < 2 || n.length > 12) { err.textContent = '닉네임은 2~12자로 입력해 주세요.'; return false; }
+  if (/[\/\\]/.test(n) || n === '.' || n === '..' || n.indexOf('__') >= 0) { err.textContent = '닉네임에 / \\ __ 는 쓸 수 없습니다.'; return false; }
+  $('joinBtn').disabled = true;
+  try {
+    let mine = false; try { mine = localStorage.getItem(LS_KEY) === n; } catch (e) {}
+    nick = n;
+    const ok = await store.join(n, mine);
+    if (!ok) { nick = null; err.textContent = '이미 사용 중인 닉네임입니다. 다른 닉네임을 입력해 주세요.'; $('joinBtn').disabled = false; return false; }
+    try { localStorage.setItem(LS_KEY, n); } catch (e) {}
+    $('hdrMe').textContent = n; err.textContent = '';
+    store.watchState(onState);
+    return true;
+  } catch (e) {
+    console.error(e); nick = null;
+    err.textContent = silent ? '' : '접속에 실패했습니다. 네트워크를 확인하고 다시 눌러 주세요.';
+    $('joinBtn').disabled = false; return false;
+  }
+}
+$('joinBtn').onclick = () => join($('nick').value, false);
+$('nick').onkeydown = (e) => { if (e.key === 'Enter') join($('nick').value, false); };
+
+/* ---------------- 진행 상태 → 화면 ---------------- */
+let cur = null, unsubs = [], flushers = [];
+const drafts = {};    // 보내지 않은 글은 장이 바뀌어도 기기에 남겨 둔다(진행자가 되돌아오면 복원)
+function leave() {
+  flushers.forEach(f => { try { f(); } catch (e) { console.error(e); } }); flushers = [];
+  unsubs.forEach(u => { try { u(); } catch (e) {} }); unsubs = [];
+}
+function onState(st) {
+  const id = st && st.slide ? st.slide : null;
+  const i = id ? window.slideIndex(id) : -1;
+  const slide = i >= 0 ? SLIDES[i] : null;
+  if (cur && slide && cur.id === slide.id) return;
+  leave(); cur = slide; window.scrollTo(0, 0);
+  if (!slide) return wait(C.wait.notStarted, '진행자가 시작하면 화면이 바뀝니다.', true);
+  if (slide.kind === 'ask') {
+    if (slide.item === 'S') return askTopics();
+    if (slide.item === 'T') return askScale();
+    return askMulti(slide.item);
+  }
+  if (slide.kind === 'cluster' || slide.kind === 'cluster2' || slide.kind === 'tally') return closed(slide.item);
+  if (slide.kind === 'end') return show('s-end');
+  wait(C.wait.talk, slide.kind === 'cover' ? C.wait.talkSub : '지금 화면: ' + slide.label, true);
+}
+function wait(msg, sub, pulse) {
+  $('waitMsg').textContent = msg; $('waitSub').textContent = sub || ''; $('waitPulse').classList.toggle('hidden', !pulse); $('waitMine').innerHTML = '';
+  show('s-wait');
+}
+const kindLabel = (k) => { const f = C.corners.S.fields.find(x => x.kind === k); return f ? f.short : ''; };
+function mineHtml(rows, canDel, topicName) {
+  if (!rows.length) return '';
+  return '<div class="muted" style="margin:10px 0 6px">내가 낸 의견 ' + rows.length + '건</div>' + rows.map(r => {
+    const k = r.meta && r.meta.kind ? '<span class="k">' + esc((topicName ? topicName(r.meta) + ' · ' : '') + kindLabel(r.meta.kind)) + '</span>' : '';
+    return '<div class="c"><div class="t">' + k + esc(r.text) + '</div>' + (canDel ? '<button data-del="' + esc(r.id) + '">지우기</button>' : '') + '</div>';
+  }).join('');
+}
+
+/* 결과 장: 입력 마감 + 내가 낸 의견(읽기 전용) */
+function closed(item) {
+  wait(C.wait.closed, '', false);
+  if (item === 'T') {
+    let sc = null, op = '';
+    const draw = () => {
+      const lab = (C.corners.T.scale.find(s => s.v === sc) || {}).label;
+      $('waitMine').innerHTML = lab ? '<div class="muted" style="margin:10px 0 6px">내 응답</div><div class="c"><div class="t"><span class="k">' + esc(lab) + '</span>' + esc(op) + '</div></div>' : '';
+    };
+    unsubs.push(store.watchVote((v) => { sc = v; draw(); }));
+    unsubs.push(store.watchMine('T', (r) => { op = r.length ? r[0].text : ''; draw(); }));
+    return;
+  }
+  let topics = [];
+  const name = (m) => m.topic === 'other' ? (m.otherTopic || C.corners.S.otherTitle) : ((topics.find(t => t.id === m.topic) || {}).name || '');
+  let rows = [];
+  const draw = () => { $('waitMine').innerHTML = mineHtml(rows, false, name); };
+  if (item === 'S') unsubs.push(store.watchTopics((l) => { topics = l; draw(); }));
+  unsubs.push(store.watchMine(item, (r) => { rows = r; draw(); }));
+}
+
+/* ---------------- 여러 건 의견 (D · Y) ---------------- */
+function askMulti(item) {
+  const Q = C.corners[item], ta = $('mText'), st = $('mSt'), btn = $('mSend');
+  $('mQ').textContent = Q.question;
+  $('mEx').textContent = (Q.intro ? Q.intro + ' ' : '') + Q.hint;
+  ta.maxLength = Q.max; ta.placeholder = Q.placeholder; ta.value = drafts[item] || '';
+  const len = () => { $('mLen').textContent = ta.value.length + ' / ' + Q.max; };
+  const setSt = (m, ok) => { st.textContent = m; st.className = 'st ' + (ok ? 'ok' : 'err'); };
+  len(); setSt('', true); $('mMine').innerHTML = '';
+  ta.oninput = () => { len(); drafts[item] = ta.value; };
+  btn.onclick = async () => {
+    const text = ta.value.trim();
+    if (!text) { setSt('내용을 입력해 주세요.', false); ta.focus(); return; }
+    btn.disabled = true; setSt('보내는 중…', true);
+    try {
+      await store.add(item, text.slice(0, Q.max));
+      ta.value = ''; drafts[item] = ''; len(); setSt('보냈습니다. 더 있으면 이어서 적어 주세요.', true);
+    } catch (e) { console.error(e); setSt('전송 실패. 다시 눌러 주세요.', false); }
+    btn.disabled = false;
+  };
+  $('mMine').onclick = (e) => { const b = e.target.closest('[data-del]'); if (b) store.del(b.dataset.del).catch(console.error); };
+  unsubs.push(store.watchMine(item, (rows) => { $('mMine').innerHTML = mineHtml(rows, true); }));
+  show('s-multi');
+}
+
+/* ---------------- 난관별 전략·지원방안 (S) ---------------- */
+function askTopics() {
+  const Q = C.corners.S, host = $('sList'), st = $('sSt');
+  $('sQ').textContent = Q.question; $('sEx').textContent = Q.hint; host.innerHTML = ''; st.textContent = '';
+  let topics = null, mine = {}, built = false;
+  const dirty = {};                 // id → true (아직 저장하지 않은 칸)
+  const timers = {};
+  const idOf = (tid, kind) => 'S__' + nick + '__' + tid + '__' + kind;
+  const setSt = (m, ok) => { st.textContent = m; st.className = 'st ' + (ok ? 'ok' : 'err'); };
+  function build() {
+    const fields = (tid) => Q.fields.map(f => '<div class="lbl">' + esc(f.label) + '</div><textarea class="short" maxlength="' + Q.max + '" data-tid="' + tid + '" data-kind="' + f.kind + '" placeholder="적지 않아도 됩니다"></textarea>').join('');
+    host.innerHTML = topics.map(t => '<details class="tp" data-tid="' + esc(t.id) + '"><summary><span class="nm"><b>' + esc(t.name) + '</b><span>' + esc(t.summary) + '</span></span><span class="ck">✓</span></summary><div class="in">' + fields(esc(t.id)) + '</div></details>').join('') +
+      '<details class="tp other" data-tid="other"><summary><span class="nm"><b>' + esc(Q.otherTitle) + '</b><span>위 목록에 없는 난관과 그 전략·지원방안</span></span><span class="ck">✓</span></summary><div class="in"><div class="lbl">난관</div><input type="text" id="otherTopic" maxlength="60" placeholder="' + esc(Q.otherPlaceholder) + '">' + fields('other') + '</div></details>';
+    host.querySelectorAll('textarea').forEach(ta => {
+      const id = idOf(ta.dataset.tid, ta.dataset.kind);
+      if (drafts[id] != null) { ta.value = drafts[id]; dirty[id] = true; }
+      ta.oninput = () => { dirty[id] = true; drafts[id] = ta.value; clearTimeout(timers[id]); timers[id] = setTimeout(() => save(ta), 900); mark(); };
+      ta.onblur = () => { if (dirty[id]) save(ta); };
+    });
+    const ot = $('otherTopic');
+    ot.oninput = () => { drafts.otherTopic = ot.value; };
+    ot.onblur = () => host.querySelectorAll('textarea[data-tid="other"]').forEach(ta => { if (ta.value.trim()) save(ta); });
+    if (drafts.otherTopic) ot.value = drafts.otherTopic;
+    built = true; fill();
+  }
+  function mark() {
+    host.querySelectorAll('details.tp').forEach(d => { d.classList.toggle('has', Array.from(d.querySelectorAll('textarea')).some(t => t.value.trim())); });
+  }
+  function fill() {   // 저장된 내 의견을 칸에 채운다(쓰는 중인 칸은 건드리지 않는다)
+    if (!built) return;
+    host.querySelectorAll('textarea').forEach(ta => {
+      const id = idOf(ta.dataset.tid, ta.dataset.kind);
+      if (dirty[id] || document.activeElement === ta) return;
+      ta.value = mine[id] ? mine[id].text : '';
+    });
+    const any = Object.keys(mine).map(k => mine[k]).find(r => r.meta.topic === 'other' && r.meta.otherTopic);
+    const ot = $('otherTopic'); if (any && ot && document.activeElement !== ot && !drafts.otherTopic) ot.value = any.meta.otherTopic;
+    mark();
+  }
+  async function save(ta) {
+    const tid = ta.dataset.tid, kind = ta.dataset.kind, id = idOf(tid, kind), text = ta.value.trim().slice(0, Q.max);
+    clearTimeout(timers[id]);
+    try {
+      if (!text) { if (mine[id]) await store.del(id); }
+      else {
+        const meta = { topic: tid, kind };
+        if (tid === 'other') meta.otherTopic = ($('otherTopic').value || '').trim().slice(0, 60);
+        await store.put(id, 'S', text, meta);
+      }
+      if (ta.value.trim().slice(0, Q.max) === text) { delete dirty[id]; delete drafts[id]; }
+      setSt('저장했습니다. 입력이 열려 있는 동안 고칠 수 있습니다.', true);
+    } catch (e) { console.error(e); setSt('저장 실패. 네트워크를 확인해 주세요.', false); }
+  }
+  flushers.push(() => { host.querySelectorAll('textarea').forEach(ta => { if (dirty[idOf(ta.dataset.tid, ta.dataset.kind)]) save(ta); }); });
+  unsubs.push(store.watchTopics((l) => { if (!l.length) { host.innerHTML = '<p class="muted">난관 유형을 불러오는 중입니다…</p>'; return; } const same = topics && JSON.stringify(topics) === JSON.stringify(l); topics = l; if (!same) build(); }));
+  unsubs.push(store.watchMine('S', (rows) => { mine = {}; rows.forEach(r => { mine[r.id] = r; }); fill(); }));
+  show('s-topics');
+}
+
+/* ---------------- 4점 척도 + 조건부 의견 (T) ---------------- */
+function askScale() {
+  const Q = C.corners.T, ta = $('tText'), box = $('tBox'), id = 'T__' + nick;
+  $('tQ').textContent = Q.question;
+  $('tTypes').innerHTML = Q.types.map(t => '<b>' + esc(t.name) + '</b> ' + esc(t.firm) + ' → ' + esc(t.train)).join('<br>');
+  $('tScale').innerHTML = Q.scale.map(s => '<button class="btn" data-v="' + s.v + '"><span class="dot"></span>' + esc(s.label) + '</button>').join('');
+  $('tPrompt').textContent = Q.reasonPrompt; ta.maxLength = Q.max; $('tSt').textContent = ''; $('tcSt').textContent = '';
+  let score = null, saved = '', dirty = false, tm = null;
+  ta.value = drafts.T || '';
+  const len = () => { $('tLen').textContent = ta.value.length + ' / ' + Q.max; };
+  const mark = () => {
+    document.querySelectorAll('#tScale .btn').forEach(b => b.classList.toggle('on', +b.dataset.v === score));
+    const need = score != null && score <= Q.reasonMax;
+    box.classList.toggle('hidden', !need); ta.classList.toggle('need', need && !ta.value.trim());
+  };
+  const setC = (m, ok) => { $('tcSt').textContent = m; $('tcSt').className = 'st ' + (ok ? 'ok' : 'err'); };
+  async function saveText() {
+    clearTimeout(tm);
+    if (score == null || score > Q.reasonMax) return;
+    const text = ta.value.trim().slice(0, Q.max);
+    try {
+      if (text) await store.put(id, 'T', text, { score }); else if (saved) await store.del(id);
+      dirty = false; drafts.T = ''; setC(text ? '의견을 저장했습니다.' : '', true);
+    } catch (e) { console.error(e); setC('저장 실패. 다시 눌러 주세요.', false); }
+  }
+  document.querySelectorAll('#tScale .btn').forEach(b => b.onclick = async () => {
+    const v = +b.dataset.v, lab = Q.scale.find(s => s.v === v).label, was = score;
+    score = v; mark();
+    try {
+      await store.vote(v, lab);
+      $('tSt').textContent = '응답했습니다: ' + lab + ' (화면이 열려 있는 동안 바꿀 수 있습니다)';
+      if (v > Q.reasonMax) { if (saved) await store.del(id); ta.value = ''; drafts.T = ''; dirty = false; }   // 적합 쪽으로 바꾸면 의견은 지운다
+      else if (saved && was !== v) await store.put(id, 'T', saved, { score: v });
+      else if (!saved) { try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }
+    } catch (e) { console.error(e); $('tSt').textContent = '전송 실패. 다시 눌러 주세요.'; }
+    len(); mark();
+  });
+  ta.oninput = () => { dirty = true; drafts.T = ta.value; len(); mark(); clearTimeout(tm); tm = setTimeout(saveText, 1200); };
+  $('tSave').onclick = saveText;
+  flushers.push(() => { if (dirty) saveText(); });
+  unsubs.push(store.watchVote((v) => { score = v; mark(); }));
+  unsubs.push(store.watchMine('T', (rows) => { saved = rows.length ? rows[0].text : ''; if (!dirty && document.activeElement !== ta) { ta.value = saved || drafts.T || ''; len(); mark(); } }));
+  len(); mark(); show('s-scale');
+}
+
+/* ---------------- 시작 ---------------- */
+(async function boot() {
+  if (pv) {
+    store = memStore(); nick = '미리보기'; $('hdrMe').textContent = nick;
+    if (pv === 'join') return show('s-join');
+    if (pv === 'end') return show('s-end');
+    if (pv === 'D' || pv === 'Y') return askMulti(pv);
+    if (pv === 'S') return askTopics();
+    if (pv === 'T') return askScale();
+    if (pv === 'closed') { await store.add('D', '대표가 AI 훈련을 왜 해야 하는지 납득하지 못해서 첫 면담부터 막힌다'); return closed('D'); }
+    return wait(C.wait.talk, '지금 화면: ' + SLIDES[window.slideIndex('org-1')].label, true);
+  }
+  store = fsStore();
+  let saved = null; try { saved = localStorage.getItem(LS_KEY); } catch (e) {}
+  if (saved) {
+    $('nick').value = saved; wait('다시 접속 중…', '', true);
+    if (!(await join(saved, true))) show('s-join');
+  } else show('s-join');
+})();
+</script>
+</body>
+</html>

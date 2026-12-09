@@ -1,0 +1,12 @@
+// 행사 기간용 규칙: workshops/ 아래는 누구나 읽고 쓸 수 있다(로그인 없음).
+// 아래 날짜가 지나면 자동으로 전부 막힌다. 행사일이 바뀌면 날짜를 고친다.
+// 이 규칙은 1~4차 워크숍과 같은 Firebase 프로젝트(hrddoctor-3b438)에 이미 게시되어 있는 것과 같다.
+// 행사가 끝나면 firestore.rules.closed 의 내용으로 바꿔 쓰기를 막는다(운영매뉴얼 6장).
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /workshops/{wid}/{document=**} {
+      allow read, write: if request.time < timestamp.date(2026, 12, 31);
+    }
+  }
+}

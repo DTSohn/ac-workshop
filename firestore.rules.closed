@@ -1,0 +1,10 @@
+// 행사 뒤 규칙: 읽기만 되고 쓰기는 전부 막는다. (내보내기 화면은 계속 동작한다)
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /workshops/{wid}/{document=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}
